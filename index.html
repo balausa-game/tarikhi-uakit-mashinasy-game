@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172E">
+  <title>Тарихи уақыт машинасы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+  <!-- Атмосфера қабаттары -->
+  <div class="sky" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="scene" id="scene" aria-hidden="true"></div>
+
+  <!-- HUD: деңгей, XP, энергия -->
+  <header class="hud" id="hud">
+    <button class="hud-brand" data-go="home" aria-label="Басты экран">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    </button>
+    <div class="hud-level" aria-label="Деңгей және тәжірибе">
+      <div class="hud-level-row">
+        <span class="hud-lvl" id="hud-lvl">Деңгей 1</span>
+        <span class="hud-xp" id="hud-xp">0 / 1000 XP</span>
+      </div>
+      <div class="bar"><i id="hud-xpbar"></i></div>
+    </div>
+    <div class="hud-energy" title="Уақыт машинасының энергиясы">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      <b id="hud-energy">100</b>
+    </div>
+    <button class="icon-btn hud-sound" id="sound-toggle" aria-label="Дыбысты қосу/өшіру" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+    </button>
+  </header>
+
+  <main id="app">
+    <!-- БАСТЫ ЭКРАН -->
+    <section class="screen screen-home" id="screen-home">
+      <div class="home-stage">
+        <div class="dial-wrap">
+          <svg class="dial" id="dial" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        </div>
+        <div class="home-copy">
+          <h1 class="title">Тарихи уақыт машинасы</h1>
+          <p class="tagline">Тарихты оқыма. Оған саяхат жаса.</p>
+          <nav class="home-actions" aria-label="Басты мәзір">
+            <button class="btn btn-primary btn-xl" data-action="start">▶ Саяхатты бастау</button>
+            <button class="btn" data-go="map">🗺 Тарих картасы</button>
+            <button class="btn" data-go="achievements">🏆 Жетістіктер</button>
+            <button class="btn" data-go="profile">👤 Менің профилім</button>
+            <button class="btn btn-quiet" data-go="assistant">📜 Тарихшы көмекші</button>
+          </nav>
+          <p class="home-status" id="home-status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ДӘУІРЛЕР КАРТАСЫ -->
+    <section class="screen" id="screen-map" hidden>
+      <div class="screen-head">
+        <button class="icon-btn" data-go="home" aria-label="Артқа">←</button>
+        <div>
+          <h2>Тарих картасы</h2>
+          <p class="muted">Әр дәуірдің бес миссиясын орында, сонда келесі дәуірдің қақпасы ашылады.</p>
+        </div>
+      </div>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <!-- ДӘУІР ІШІ -->
+    <section class="screen" id="screen-era" hidden></section>
+
+    <!-- МИССИЯ -->
+    <section class="screen screen-mission" id="screen-mission" hidden>
+      <div class="mission-top">
+        <button class="icon-btn" data-action="quit-mission" aria-label="Миссиядан шығу">✕</button>
+        <div class="mission-meta">
+          <span class="mission-type" id="mission-type"></span>
+          <h2 id="mission-title"></h2>
+        </div>
+        <ol class="dots" id="mission-dots" aria-label="Тапсырмалар"></ol>
+      </div>
+      <div class="timer" id="timer" hidden>
+        <div class="timer-track"><i></i></div>
+        <span class="timer-num" aria-live="off">0</span>
+      </div>
+      <article class="task panel" id="task" aria-live="polite"></article>
+      <div class="feedback" id="feedback" hidden></div>
+    </section>
+
+    <!-- МИССИЯ НӘТИЖЕСІ -->
+    <section class="screen" id="screen-result" hidden></section>
+
+    <!-- ЖЕТІСТІКТЕР -->
+    <section class="screen" id="screen-achievements" hidden>
+      <div class="screen-head">
+        <button class="icon-btn" data-go="home" aria-label="Артқа">←</button>
+        <div>
+          <h2>Жетістіктер</h2>
+          <p class="muted" id="ach-count"></p>
+        </div>
+      </div>
+      <ul class="medals" id="medals"></ul>
+    </section>
+
+    <!-- ПРОФИЛЬ -->
+    <section class="screen" id="screen-profile" hidden></section>
+
+    <!-- ТАРИХШЫ КӨМЕКШІ -->
+    <section class="screen screen-assistant" id="screen-assistant" hidden>
+      <div class="screen-head">
+        <button class="icon-btn" data-go="home" aria-label="Артқа">←</button>
+        <div>
+          <h2>Тарихшы көмекші</h2>
+          <p class="muted">Демо нұсқа: дайын білім қорынан жауап береді.</p>
+        </div>
+      </div>
+      <div class="chat panel">
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <div class="chips" id="chat-chips"></div>
+        <form class="chat-form" id="chat-form" autocomplete="off">
+          <label class="sr-only" for="chat-input">Сұрақ</label>
+          <input id="chat-input" type="text" placeholder="Сұрағыңды жаз…" maxlength="200">
+          <button class="btn btn-primary" type="submit">Жауап алу</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ФИНАЛ -->
+    <section class="screen screen-final" id="screen-final" hidden></section>
+  </main>
+
+  <!-- Уақыт секірісі анимациясы -->
+  <div class="warp" id="warp" hidden aria-hidden="true">
+    <div class="warp-rings"><i></i><i></i><i></i></div>
+    <div class="warp-text">
+      <span id="warp-period"></span>
+      <strong id="warp-title"></strong>
+    </div>
+  </div>
+
+  <div class="modal-root" id="modal-root"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
